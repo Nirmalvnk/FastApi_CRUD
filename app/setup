@@ -1,0 +1,275 @@
+# ========== patha para===============
+
+# from fastapi import FastAPI
+
+# app = FastAPI()
+
+# @app.get("/student/default")
+# async def Student():
+#     return "Kendriya Vidyalaya Students List"
+
+# @app.get("/student/{std_no}/{std_name}")
+# async def StudentList(std_no : int,std_name : str):
+#     return"Welcome to School MR: "+ str(std_name) + " With Roll Number of : " +str (std_no)
+
+
+# ==========optional/ default/ name with? / a+b / http://127.0.0.1:8000/greet?name=Nirmal ================  
+
+# from fastapi import FastAPI
+# from typing import Optional
+ 
+
+# app = FastAPI()
+
+# @app.get("/")
+# def home():
+#     return {"message": "Home Page"}
+
+# @app.get("/greet")
+# def greet(name: str):
+#     return {"message": f"Hello {name}"}
+
+# @app.get("/add")
+# def add(a: int, b: int):
+#     return {"result": a * b}    
+
+
+# @app.get("/user")
+# def get_user(name: Optional[str] = None):
+#     if name:
+#         return {"user": name}
+#     return {"message": "No user provided"}    
+
+
+# ============= query by path para / data pasing by data ================
+
+# from fastapi import FastAPI
+
+# app = FastAPI()
+
+
+# @app.get("/student/{stud_id}")
+# async def student(stud_id: str):
+#     std_data = {
+#         "1001": "Nirmal",
+#         "1002": "Tamizh",
+#         "1003": "Dheena",
+#     }
+
+#     if stud_id in std_data:
+#         return {
+#             "message": f"student ID: {stud_id} and student name: {std_data[stud_id]}"
+#         }
+
+#     return {"error": "Student not found"}
+
+
+
+# ================ query para==============
+
+# from fastapi import FastAPI
+
+# app = FastAPI()
+
+# @app.get("/students")
+# async def Student(limit:int = 10):
+#     a = [
+#            {"1001": "Nirmal"},
+#            {"1002": "Tamizh"},
+#            {"1003": "Dheena"},
+#            {"1004": "Arun"},
+#            {"1005": "Vijay"},
+#            {"1006": "Karthik"},
+#            {"1007": "Surya"},
+#            {"1008": "Praveen"},
+#            {"1009": "Rahul"},
+#            {"1010": "Ajay"}
+#         ]
+#     # return {"Student Data is : {} ".format(a[:limit])}
+#     return {"student_data": a[:limit]}
+
+
+# ==============pydantic ==============
+
+# from pydantic import BaseModel
+
+# class User(BaseModel):
+#     name : str
+#     age : int
+#     location : str
+
+# u = User(name="vijay", age=26, location="pondy")
+# #  print(u.dict())
+# print(u.model_dump())   # Pydantic v2
+
+
+# from fastapi import FastAPI
+
+# app = FastAPI()
+
+# from pydantic import BaseModel
+
+# class User(BaseModel):
+#     name: str
+#     age: int
+#     location: str
+
+# u = User(name="vijay", age=26, location="pondy")
+# print(u.model_dump())   # Pydantic v2
+# #    print(u.dict())
+
+
+
+
+# ==========================crud ===================
+
+# from fastapi import FastAPI, HTTPException
+# from pydantic import BaseModel
+
+# app = FastAPI()
+
+# # ---------------------------
+# # Pydantic Model
+# # ---------------------------
+# class Student(BaseModel):
+#     name: str
+#     age: int
+#     department: str
+
+# # ---------------------------
+# # Fake Database (Dictionary)
+# # ---------------------------
+# students_db = {}
+
+# # ---------------------------
+# # CREATE Student
+# # ---------------------------
+# @app.post("/students/{student_id}")
+# async def create_student(student_id: int, student: Student):
+#     if student_id in students_db:
+#         raise HTTPException(status_code=400, detail="Student already exists")
+
+#     students_db[student_id] = student
+#     return {"message": "Student created successfully", "data": student}
+
+# # ---------------------------
+# # READ All Students
+# # ---------------------------
+# @app.get("/students")
+# async def get_students():
+#     return students_db
+
+# # ---------------------------
+# # READ Single Student
+# # ---------------------------
+# @app.get("/students/{student_id}")
+# async def get_student(student_id: int):
+#     if student_id not in students_db:
+#         raise HTTPException(status_code=404, detail="Student not found")
+
+#     return students_db[student_id]
+
+# # ---------------------------
+# # UPDATE Student
+# # ---------------------------
+# @app.put("/students/{student_id}")
+# async def update_student(student_id: int, student: Student):
+#     if student_id not in students_db:
+#         raise HTTPException(status_code=404, detail="Student not found")
+
+#     students_db[student_id] = student
+#     return {"message": "Student updated successfully", "data": student}
+
+# # ---------------------------
+# # DELETE Student
+# # ---------------------------
+# @app.delete("/students/{student_id}")
+# async def delete_student(student_id: int):
+#     if student_id not in students_db:
+#         raise HTTPException(status_code=404, detail="Student not found")
+
+#     del students_db[student_id]
+#     return {"message": "Student deleted successfully"}
+
+
+# ====================basic crud ===============
+# from fastapi import FastAPI, HTTPException
+# from pydantic import BaseModel
+
+# app = FastAPI()
+
+# # Fake database (use dictionary, not list)
+# students = {}
+
+# # Pydantic Model
+# class Student(BaseModel):
+#     name: str
+#     age: int
+#     location: str
+
+
+# # ========================
+# # CREATE
+# # ========================
+# @app.post("/students/{stud_id}")
+# async def create_student(stud_id: int, student: Student):
+    
+#     if stud_id in students:
+#         raise HTTPException(status_code=400, detail="Student already exists")
+
+#     students[stud_id] = student.model_dump()
+#     return {
+#         "message": "Student Created Successfully",
+#         "data": students[stud_id]
+#     }
+
+
+# # ========================
+# # READ (Single)
+# # ========================
+# @app.get("/students/{stud_id}")
+# async def get_student(stud_id: int):
+
+#     if stud_id not in students:
+#         raise HTTPException(status_code=404, detail="Student not found")
+
+#     return students[stud_id]
+
+
+# # ========================
+# # READ (All)
+# # ========================
+# @app.get("/students")
+# async def get_all_students():
+#     return students
+
+
+# # ========================
+# # UPDATE
+# # ========================
+# @app.put("/students/{stud_id}")
+# async def update_student(stud_id: int, student: Student):
+
+#     if stud_id not in students:
+#         raise HTTPException(status_code=404, detail="Student not found")
+
+#     students[stud_id] = student.model_dump()
+#     return {
+#         "message": "Student Updated Successfully",
+#         "data": students[stud_id]
+#     }
+
+# # ========================
+# # DELETE
+# # ========================
+# @app.delete("/students/{stud_id}")
+# async def delete_student(stud_id: int):
+
+#     if stud_id not in students:
+#         raise HTTPException(status_code=404, detail="Student not found")
+
+#     deleted_student = students.pop(stud_id)
+#     return {
+#         "message": "Student Deleted Successfully",
+#         "deleted_data": deleted_student
+#     }
